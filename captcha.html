@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Spisok Pokupok — verification</title>
+<style>body{margin:0;background:#fff;color:#1F2A25;font:14px Arial,sans-serif;text-align:center;padding:12px;box-sizing:border-box}#challenge{width:100%;max-width:420px;margin:auto}</style>
+</head>
+<body>
+<div id="challenge"></div>
+<script>
+"use strict";
+const params = new URLSearchParams(location.search);
+const nonce = params.get("nonce") || "";
+const lang = ["uk","ru","pl","en"].includes(params.get("lang")) ? params.get("lang") : "en";
+document.documentElement.lang = lang;
+const parentOrigin = (() => {
+  try {
+    const u = new URL(params.get("parent") || "");
+    if (u.origin === "https://spisok-pokupok.github.io" ||
+        (u.protocol === "http:" && ["localhost","127.0.0.1"].includes(u.hostname))) return u.origin;
+  } catch (_) {}
+  return null;
+})();
+function send(kind, token) {
+  if (!/^[a-f0-9]{32}$/.test(nonce)) return;
+  const message = JSON.stringify({type:"spisok-turnstile",nonce,kind,token:token || ""});
+  if (window.parent !== window && parentOrigin) window.parent.postMessage(message, parentOrigin);
+  else if (window.parent === window) window.spisokCaptchaResult = message;
+}
+window.startChallenge = function() {
+  turnstile.render("#challenge", {
+    sitekey:"0x4AAAAAAGby-tX0WyfTeaO2",
+    language:lang, theme:"light", size:"flexible",
+    callback: token => send("success",token),
+    "error-callback": () => {send("error"); return true;},
+    "expired-callback": () => send("error"),
+    "timeout-callback": () => send("error")
+  });
+};
+</script>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js?onload=startChallenge&render=explicit" async defer onerror="send('error')"></script>
+</body>
+</html>
