@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Shopping list · Email confirmation</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f8fbf7;color:#1f2a25;font:16px system-ui,sans-serif;display:grid;min-height:100vh;place-items:center;padding:24px}
+main{max-width:480px;width:100%;background:white;border:1px solid #dce8de;border-radius:24px;padding:32px;text-align:center}
+nav{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}button{border:1px solid #dce8de;border-radius:10px;background:#f8fbf7;color:#1f2a25;padding:8px 12px;cursor:pointer}button[aria-pressed=true]{background:#dff3e1;border-color:#24ad34}
+#mark{font-size:40px;color:#188b26;margin:24px 0 8px}h1{font-size:24px;margin:12px 0}p{line-height:1.55;color:#53665a}
+</style>
+</head>
+<body><main>
+<nav aria-label="Language"><button data-lang="uk">UA</button><button data-lang="ru">RU</button><button data-lang="en">EN</button><button data-lang="pl">PL</button></nav>
+<div id="mark" aria-hidden="true">✉</div><h1 id="title">Email confirmation</h1><p id="message">Return to the app to sign in after confirming your email.</p>
+</main>
+<script>
+'use strict';
+const q = new URLSearchParams(location.search);
+const h = new URLSearchParams(location.hash.slice(1));
+const failure = ['error','error_code','error_description'].some(k=>q.has(k)||h.has(k));
+const state = failure ? 'error' : q.get('code') ? 'success' : 'neutral';
+// The code is not exchanged or stored. Never authenticate from this page.
+try { history.replaceState(null,'',location.pathname); } catch (_) {}
+const copy = {
+ru:{success:['Ваш email успешно подтверждён','Вернитесь в приложение и нажмите «Войти».'],error:['Не удалось подтвердить email','Ссылка недействительна или срок её действия истёк. Если вы уже подтвердили почту, попробуйте войти в приложение.'],neutral:['Подтверждение email','Вернитесь в приложение и войдите после подтверждения почты.']},
+uk:{success:['Ваш email успішно підтверджено','Поверніться до застосунку та натисніть «Увійти».'],error:['Не вдалося підтвердити email','Посилання недійсне або прострочене. Якщо ви вже підтвердили пошту, спробуйте увійти.'],neutral:['Підтвердження email','Поверніться до застосунку та увійдіть після підтвердження пошти.']},
+en:{success:['Your email has been confirmed','Return to the app and tap Sign in.'],error:['Email confirmation failed','The link is invalid or expired. If you already confirmed your email, try signing in to the app.'],neutral:['Email confirmation','Return to the app and sign in after confirming your email.']},
+pl:{success:['Twój adres e-mail został potwierdzony','Wróć do aplikacji i wybierz Zaloguj się.'],error:['Nie udało się potwierdzić adresu e-mail','Link jest nieprawidłowy lub wygasł. Jeśli adres został już potwierdzony, spróbuj się zalogować.'],neutral:['Potwierdzenie adresu e-mail','Wróć do aplikacji i zaloguj się po potwierdzeniu adresu.']}
+};
+function show(lang){if(!Object.hasOwn(copy,lang))lang='en';document.documentElement.lang=lang;document.getElementById('title').textContent=copy[lang][state][0];document.getElementById('message').textContent=copy[lang][state][1];document.getElementById('mark').textContent=state==='success'?'✓':state==='error'?'!':'✉';for(const b of document.querySelectorAll('button[data-lang]'))b.setAttribute('aria-pressed',String(b.dataset.lang===lang));}
+for(const b of document.querySelectorAll('button[data-lang]'))b.addEventListener('click',()=>show(b.dataset.lang));
+show((navigator.language||'en').split('-')[0]);
+</script></body></html>
